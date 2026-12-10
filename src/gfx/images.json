@@ -1,0 +1,68 @@
+{
+ "_doc": "Redrawn TIMs: png -> the TIM at `offset` in each of `files` (same pixels in all of them). The PNGs are made in build/gfx from the disc by tools/gfx/{buttons,title,labels}.py, which tools/rom/build.py runs before mapping each onto the TIM's own palette.",
+ "images": [
+  {
+   "png": "buttons-dark.png",
+   "offset": 12980,
+   "files": [
+    "A/P0AUTU.BIN",
+    "A/P0SPRI.BIN",
+    "A/P0SUMM.BIN",
+    "A/P0WINT.BIN",
+    "A/P1AUTU.BIN",
+    "A/P1SPRI.BIN",
+    "A/P1SUMM.BIN",
+    "A/P1WINT.BIN"
+   ]
+  },
+  {
+   "png": "buttons-lit.png",
+   "offset": 18228,
+   "files": [
+    "A/P0AUTU.BIN",
+    "A/P0SPRI.BIN",
+    "A/P0SUMM.BIN",
+    "A/P0WINT.BIN",
+    "A/P1AUTU.BIN",
+    "A/P1SPRI.BIN",
+    "A/P1SUMM.BIN",
+    "A/P1WINT.BIN"
+   ]
+  },
+  {
+   "png": "mypsx-yesno.png",
+   "offset": 6400,
+   "files": [
+    "MM/MYPSX.DAT"
+   ]
+  },
+  {
+   "png": "mypsx-zodiac.png",
+   "offset": 55856,
+   "files": [
+    "MM/MYPSX.DAT"
+   ]
+  },
+  {
+   "png": "mypsx-jobs.png",
+   "offset": 76112,
+   "files": [
+    "MM/MYPSX.DAT"
+   ]
+  },
+  {
+   "png": "mypsx-blood.png",
+   "offset": 85072,
+   "files": [
+    "MM/MYPSX.DAT"
+   ]
+  },
+  {
+   "png": "title.png",
+   "offset": 80288,
+   "files": [
+    "MM/CUT0.DAT"
+   ]
+  }
+ ]
+}

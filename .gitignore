@@ -1,0 +1,28 @@
+# Disc images, savestates and build output
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.ecm
+*.mcd
+*.mcr
+*.srm
+roms/
+build/
+__pycache__/
+.show-your-work/
+
+# Private: research notes, the Japanese script, drafting and emulator tooling
+reference/
+tools/emu/
+src/gamefix/
+*.sstate
+
+# Local test patches: nothing is released as a patch
+dist/
+*.xdelta
+
+# pictures drawn over the game's art: made from the disc by every build
+src/gfx/*.png
+.venv/
