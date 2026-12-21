@@ -1,0 +1,17 @@
+{
+ "images": [
+  {"out": "mypsx-yesno.png", "file": "MM/MYPSX.DAT", "offset": 6400,
+   "ink": "#ffffff", "bg": "#000000", "size": 16, "font": "src/font/abaddon.ttf", "aa": false,
+   "regions": [[24, 0, 46, 16, "Yes"], [87, 0, 57, 16, "No"]]},
+  {"out": "mypsx-zodiac.png", "file": "MM/MYPSX.DAT", "offset": 55856,
+   "ink": "#8b9483", "bg": "transparent", "font": "pixel", "narrow": true, "grid": [3, 4],
+   "labels": ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius",
+              "Capricorn", "Aquarius", "Pisces"]},
+  {"out": "mypsx-jobs.png", "file": "MM/MYPSX.DAT", "offset": 76112,
+   "ink": "#8b9483", "bg": "transparent", "font": "pixel", "narrow": true, "grid": [2, 3],
+   "labels": ["Merchant", "Performer", "Monk", "Fallen\nNoble", "Retired\nKnight", "Wanderer"]},
+  {"out": "mypsx-blood.png", "file": "MM/MYPSX.DAT", "offset": 85072,
+   "ink": "#8b9483", "bg": "transparent", "font": "pixel", "narrow": true, "grid": [2, 2],
+   "labels": ["Type A", "Type B", "Type O", "Type AB"]}
+ ]
+}

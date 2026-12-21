@@ -1,0 +1,7 @@
+{
+ "cell": [72, 24],
+ "paint": [9, 2, 55, 20],
+ "labels": [["Roll", "Status"], ["Items", "Map"], ["Talk", "Other"]],
+ "dark": {"ink": "#ffffff"},
+ "lit": {"ink": "#103141"}
+}

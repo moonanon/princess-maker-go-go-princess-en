@@ -1,0 +1,14 @@
+{
+ "allowed": {
+  "markers A/ITEM.BIN@416788": "false alarm: the {03 07} item name follows a leading tab in the Japanese; the build keeps leading codes, the English prints it"
+ },
+ "counts": {
+  "script lines left in Japanese": 197,
+  "PSX.EXE strings left in Japanese": 54,
+  "MAIN.EXE strings left in Japanese": 8
+ },
+ "reasons": {
+  "script lines left in Japanese": "195 debug and developer strings (debug battle list, sound test, age changer) that the translation pass marked not game text, and 2 more",
+  "MAIN.EXE strings left in Japanese": "font and name-entry tables and code bytes the dump reads as text; none is shown as a sentence"
+ }
+}
