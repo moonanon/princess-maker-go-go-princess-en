@@ -1,6 +1,6 @@
 {
  "allowed": {
-  "markers A/ITEM.BIN@416788": "false alarm: the {03 07} item name follows a leading tab in the Japanese; the build keeps leading codes, the English prints it"
+  "markers A/ITEM.BIN@416788": "false alarm: the {03 07} item name follows a leading tab in the Japanese; the build keeps leading codes, the English prints it: codes {} missing, {'03 07': 1} added"
  },
  "counts": {
   "script lines left in Japanese": 197,

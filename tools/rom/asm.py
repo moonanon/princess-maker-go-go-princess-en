@@ -58,8 +58,8 @@ def assemble(text, origin):
             code = {"lbu": 36, "lw": 35, "sw": 43, "sb": 40, "lhu": 37, "sh": 41}[op]
             m = re.match(r"(-?\w+)\((\$?\w+)\)", a[1])
             w = I(code, r(m.group(2)), r(a[0]), num(m.group(1)))
-        elif op in ("addu", "subu", "or", "and", "sltu", "slt"):
-            fn = {"addu": 33, "subu": 35, "or": 37, "and": 36, "sltu": 43, "slt": 42}[op]
+        elif op in ("addu", "subu", "or", "and", "xor", "nor", "sltu", "slt"):
+            fn = {"addu": 33, "subu": 35, "or": 37, "and": 36, "xor": 38, "nor": 39, "sltu": 43, "slt": 42}[op]
             w = R(r(a[1]), r(a[2]), r(a[0]), 0, fn)
         elif op == "srlv":
             w = R(r(a[2]), r(a[1]), r(a[0]), 0, 6)

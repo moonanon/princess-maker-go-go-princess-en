@@ -22,7 +22,7 @@ SPACE = 3
 MSG_WIDTH = 192  # px the message window shows (Japanese: 12 characters)
 MSG_LINES = 4
 MENU_MAX = 256  # px a menu string's buffer holds
-YES_NO = 2544  # "はいいえ": one strip, cut into はい (px 0-31) and いいえ (px 32-79)
+YES_NO = 2544  # "はいいえ": one strip, はい cut from px 0-31 and いいえ from px 16-63 (they share the middle い)
 
 
 def glyph_table(narrow):
@@ -66,14 +66,17 @@ def encode(text):
 
 
 def yes_no(text):
-    """'Yes|No': each word centred in its cell of the strip (はい 0-31 px, いいえ 32-79 px), in 4 px steps."""
-    out, x = bytearray(), 0
-    for word, (lo, hi) in zip(text.split("|"), ((0, 32), (32, 80))):
-        w = sum(advance(b, MENU_TABLE) for b in word.encode())
-        gap = (lo + (hi - lo - w) // 2 - x) // 4
-        out += b"\x03" * (gap // 4) + b"\x02" * (gap % 4) + word.encode()
-        x += gap * 4 + w
-    return bytes(out)
+    """'Yes|No' laid out in 4 px steps: Yes in px 3-15, which only the first cut shows, No centred in the second cut
+    (px 16-63) and clear of the first; blank to px 64, so the upload covers the whole strip."""
+    yes, no = (w.encode() for w in text.split("|"))
+    yes = b" " + yes  # 3 px clear of the button icon
+    wy, wn = (sum(advance(b, MENU_TABLE) for b in w) for w in (yes, no))
+    n = (16 + (48 - wn) // 2 - wy) // 4
+    assert wy <= 17 and wy + n * 4 >= 32, text
+
+    def blank(steps):
+        return b"\x03" * (steps // 4) + b"\x02" * (steps % 4)
+    return yes + blank(n) + no + blank((64 - wy - n * 4 - wn + 3) // 4)
 
 
 def widths(data, table):

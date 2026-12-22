@@ -18,6 +18,7 @@ from sector import fix_sector  # noqa: E402
 import tim  # noqa: E402
 import discwrite  # noqa: E402
 import mainpatch  # noqa: E402
+import padpatch  # noqa: E402
 import scriptpatch  # noqa: E402
 import psxpatch  # noqa: E402
 import endpatch  # noqa: E402
@@ -259,6 +260,10 @@ def main():
         errors.append(f"PSX.EXE@{off}: {n} bytes, the record holds {cap}: left Japanese")
     changed["PSX.EXE"] = bytearray(new_psx)
     done("PSX.EXE strings")
+    padpatch.apply(changed["MAIN.EXE"], free, changed["PSX.EXE"], changed["END.EXE"])
+    done("pad buttons")
+    print(f"button icons: {padpatch.icons(get)} pictures with Circle and Cross swapped")
+    done("button icons")
     for off, en in psx_tr.items():
         checks.line(gates, f"PSX.EXE@{off}", jp_text.get(f"PSX.EXE@{off}"), en)
     gates.count("PSX.EXE strings left in Japanese", sum(1 for o, _, s in jp["PSX.EXE"] if o not in psx_hand and checks.words(s)

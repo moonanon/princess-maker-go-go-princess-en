@@ -54,14 +54,14 @@ class Report:
 
     def accept(self, reason):
         old = self.known['allowed']
-        self.known = {**self.known, 'allowed': {k: old.get(k, f'{reason}: {why}') for k, why in sorted(self.found.items())},
+        self.known = {**self.known, 'allowed': {k: old[k] if old.get(k, '').endswith(f': {why}') else f'{reason}: {why}' for k, why in sorted(self.found.items())},
                       'counts': self.counts}  # other keys ("reasons" for the counts) are kept
         KNOWN.write_text(json.dumps(self.known, ensure_ascii=False, indent=1) + '\n')
 
     def finish(self) -> bool:
         """Print the result; True if the build may go on."""
         allowed, was = self.known['allowed'], self.known['counts']
-        new = {k: why for k, why in self.found.items() if k not in allowed}
+        new = {k: why for k, why in self.found.items() if not allowed.get(k, '').endswith(f': {why}')}
         build = REPO / 'build'
         build.mkdir(exist_ok=True)
         (build / 'line-notes.txt').write_text('\n'.join(self.notes) + '\n')
@@ -75,7 +75,7 @@ class Report:
         if gone:
             print(f'  {len(gone)} listed problems are fixed, take them out of {KNOWN.name}: '
                   + ', '.join(gone[:8]) + (' ...' if len(gone) > 8 else ''))
-        over = [f'{what}: {n}, was {was[what]}' for what, n in self.counts.items() if n > was.get(what, n)]
+        over = [f'{what}: {n}, was {was.get(what, 0)}' for what, n in self.counts.items() if n > was.get(what, 0)]
         if not new and not over:
             return True
         print(f'{len(new) + len(over)} NEW PROBLEMS (full list: build/problems.txt)')

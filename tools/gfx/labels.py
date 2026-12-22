@@ -2,7 +2,8 @@
 # clears each text region and draws the English centred in it.
 #   /usr/bin/python3 tools/gfx/labels.py      -> build/gfx/<out> for every entry (listed in src/gfx/images.json)
 # A region is [x, y, w, h, text]; "grid": [cols, rows] with "labels" fills equal cells instead. "bg" is the clear
-# colour (or "transparent"); "ink" the text colour; "aa": false draws 1-bit text (for 2-colour sheets).
+# colour (or "transparent"); "ink" the text colour; "aa": false draws 1-bit text (for 2-colour sheets). "swap" is a
+# pair of same-size boxes [x, y, w, h] that change places before the text is drawn.
 import json
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -50,6 +51,11 @@ def colour(s):
 
 for img in spec['images']:
     im = orig.image(img['file'], img['offset'])
+    if 'swap' in img:
+        (ax, ay, w, h), (bx, by, _, _) = img['swap']
+        a, b = im.crop((ax, ay, ax + w, ay + h)), im.crop((bx, by, bx + w, by + h))
+        im.paste(b, (ax, ay))
+        im.paste(a, (bx, by))
     regions = list(img.get('regions', []))
     if 'grid' in img:
         cols, rows = img['grid']

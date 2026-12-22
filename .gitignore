@@ -58,6 +58,7 @@ tools/rom/*
 !tools/rom/font.py
 !tools/rom/freeram.py
 !tools/rom/mainpatch.py
+!tools/rom/padpatch.py
 !tools/rom/psxpatch.py
 !tools/rom/savepatch.py
 !tools/rom/scriptpatch.py

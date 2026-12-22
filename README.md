@@ -50,6 +50,10 @@ this crossover this time around, (*Legend of Another World*'s Melody got no invi
 > **Your daughter:** Well, this is where it all begins. I'm starting to get nervous. I'll do my best to become a
 > princess, so cheer me on, Father!
 
+## Playing
+
+**Cross confirms and Circle cancels**, the other way round from the Japanese game.
+
 ## Requirements
 
 - Python 3.10 or later and the packages in [`requirements.txt`](requirements.txt): `pip install -r requirements.txt`
