@@ -19,9 +19,11 @@ head = rb'(?:' + sj + rb'|[\x0a\x09])'
 rx = re.compile(rb'(?:(?<![\x81-\x9f\xe0-\xef])|(?<=\x1d[\x81-\x9f\xe0-\xef]))(' + head + rb'(?:' + head + rb'|' + code + rb')+)\x00')
 kana = re.compile('[ぁ-ヿ]')
 
-# Strings the pattern misses: a stray ASCII or half-width character, or a speaker code, in the middle of the text.
+# Strings the pattern misses: a stray ASCII or half-width character, or a speaker code, in the middle of the text; and
+# monster names without kana (the name plate in battle).
 EXTRA = {'C/CB56.BIN': [157350], 'H/E0050.BIN': [81592], 'J/E0107.BIN': [152089], 'J/Q0013.BIN': [426646],
-         'K/Q0028.BIN': [652512], 'K/Q0030.BIN': [512724], 'K/Q0038.BIN': [469767]}
+         'K/Q0028.BIN': [652512], 'K/Q0030.BIN': [512724], 'K/Q0038.BIN': [469767],
+         'E/CB25.BIN': [157238], 'E/CB33.BIN': [157592], 'E/CB43.BIN': [157526], 'E/CB45.BIN': [157515], 'E/CB47.BIN': [157154]}
 
 
 def decode(b):
