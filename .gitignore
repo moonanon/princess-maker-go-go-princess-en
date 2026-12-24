@@ -49,6 +49,8 @@ tools/gfx/*
 !tools/gfx/tim_png.py
 !tools/gfx/tim_scan.py
 !tools/gfx/title.py
+!tools/gfx/lettering.py
+!tools/movie/
 tools/rom/*
 !tools/rom/asm.py
 !tools/rom/build.py

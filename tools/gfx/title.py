@@ -2,163 +2,219 @@
 """English title logo (MM/CUT0.DAT+80288): build/gfx/title.png, drawn over the disc's own logo.
     /usr/bin/python3 tools/gfx/title.py
 The 256x256 texture holds the logo in two halves: x 0-136 at the top, the rest from row 112 + 6 down, placed beside it.
-The Japanese lettering is painted out column by column from the ribbon around it and the English drawn over; the
-"Go!Go!" is kept."""
+"Go!Go!" and all of the flag that can be seen stay the disc's own. Where the Japanese lay, the flag is filled in along its
+traced edges, each part (cloth, border, shadow) from its own kind (OpenCV)."""
+
 import os
 import sys
 
+import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import orig  # noqa: E402
+import orig
+from lettering import S, down, ell, grow, lay, letters, shift
 
 SPLIT, DY, RIGHT_W, H = 136, 112, 150, 112
-S = 4  # supersampling for the lettering
-# the flag behind the big word, repainted between these x (its edges as drawn on each side of the old lettering)
-FLAG_X = (126, 262)
-TOP = [(126, 25), (140, 27), (160, 25), (180, 23), (200, 20), (220, 16), (234, 14), (248, 13), (262, 13)]
-BOTTOM = [(126, 80), (135, 74), (150, 61), (170, 52), (190, 45), (210, 38), (234, 29), (248, 22), (262, 17)]
-RED = [(128, (225, 35, 100)), (150, (165, 0, 55)), (172, (200, 0, 78)), (196, (238, 68, 118)), (215, (200, 5, 82)),
-       (234, (228, 60, 112)), (262, (228, 60, 112))]
-BLUE = [(128, (112, 126, 175)), (150, (78, 90, 145)), (175, (100, 115, 168)), (200, (84, 96, 150)),
-        (222, (140, 156, 200)), (240, (128, 142, 190)), (262, (110, 122, 172))]
-EDGE, SHADOW, SHADOW_AT = (45, 35, 55), (48, 48, 48), (8, 5)
-# (x0, y0, x1, y1) of the Japanese lettering in the assembled logo
-AREAS = [(76, 2, 192, 29), (124, 29, 256, 68)]
+# the flag's edges, (x, y) as they show between the letters: outer top, cloth's top, cloth's bottom, outer bottom
+TOP = [
+    (0, 19),
+    (16, 20),
+    (30, 23),
+    (40, 21),
+    (56, 18),
+    (74, 19),
+    (92, 18),
+    (104, 19.5),
+    (116, 21),
+    (130, 19.5),
+    (140, 18),
+    (160, 16),
+    (170, 16),
+    (180, 17),
+    (190, 18.5),
+    (198, 19),
+    (208, 18.5),
+    (216, 17),
+    (224, 14),
+    (232, 13),
+    (246, 13),
+    (256, 15),
+    (272, 14),
+]
+TOPRED = [
+    (74, 26),
+    (92, 24.5),
+    (100, 25.5),
+    (108, 27),
+    (116, 28.5),
+    (124, 28),
+    (130, 26.5),
+    (140, 24.5),
+    (160, 23),
+    (166, 22.5),
+    (180, 23.5),
+    (190, 25.5),
+    (200, 26),
+    (206, 25.5),
+    (212, 24),
+    (218, 22),
+    (224, 20),
+    (232, 20),
+    (233, 99),
+]
+BOTRED = [
+    (116, 73.5),
+    (122, 71.5),
+    (126, 67.5),
+    (132, 66),
+    (138, 64),
+    (144, 60),
+    (148, 55.5),
+    (152, 52.5),
+    (164, 50.5),
+    (180, 47),
+    (192, 41.5),
+    (198, 38),
+    (206, 34),
+    (216, 30),
+    (220, 27.5),
+    (224, 25.5),
+    (228, 22),
+    (232, 20),
+]
+BOT = [
+    (116, 82.5),
+    (120, 80.5),
+    (126, 76.5),
+    (130, 73.5),
+    (134, 70.5),
+    (138, 67.5),
+    (140, 66),
+    (143, 64.5),
+    (150, 62.5),
+    (156, 60),
+    (162, 57),
+    (172, 54.5),
+    (184, 50.5),
+    (192, 47.5),
+    (204, 43),
+    (214, 39.5),
+    (222, 36.5),
+    (226, 34),
+    (234, 28.5),
+    (242, 26.5),
+    (250, 24.5),
+    (260, 20.5),
+    (270, 15),
+]
+NONE, BLUE, RED, EDGE, SHADE = range(5)
 
 
-def lettering(a):
-    """Mask of the old letters (gold, white, dark outline) inside AREAS."""
-    r, g, b, al = (a[..., i].astype(int) for i in range(4))
-    gold = (r > 140) & (g > 70) & (b < 170) & (r - b > 40)
-    white = (r > 150) & (g > 150) & (b > 150) & (abs(r - b) < 45)
-    dark = (r < 125) & (g < 45) & (b < 75)
-    area = np.zeros(al.shape, bool)
-    for x0, y0, x1, y1 in AREAS:
-        area[y0:y1, x0:x1] = True
-    m = (gold | white | dark) & (al > 0) & area
-    grown = np.array(Image.fromarray((m * 255).astype("u1")).filter(ImageFilter.MaxFilter(3))) > 0
-    return grown & area
+def geometry(h, w):
+    x = np.arange(w)
+    top = np.interp(x, *zip(*TOP))
+    bot = np.interp(x, *zip(*BOT))
+    y = np.arange(h)[:, None]
+    st, sb = np.interp(x - 8, *zip(*TOP)) + 5, np.interp(x - 8, *zip(*BOT)) + 5
+    c = np.full((h, w), NONE)
+    c[(y >= st) & (y <= sb)] = SHADE
+    f = (y >= top) & (y <= bot)
+    c[f] = BLUE
+    c[f & (y >= np.interp(x, *zip(*TOPRED))) & (y <= np.interp(x, *zip(*BOTRED)))] = RED
+    c[f & ((y - top < 1) | (bot - y < 1))] = EDGE
+    return c
 
 
-def inked(p):
-    r, g, b, al = (int(v) for v in p)
-    return bool(al) and ((r < 125 and g < 45 and b < 75) or (r > 140 and g > 70 and r - b > 40))
+def clear2(a):
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    al = a[..., 3] > 0
+    h, w = al.shape
+    y, x = np.mgrid[:h, :w]
+    gold = (r > 140) & (g > 70) & (b < 170) & (r - b > 40) & (g > b - 10)
+    white = (r > 140) & (g > 140) & (b > 140) & (abs(r - b) < 45)
+    dark = (r < 130) & (g < 50) & (b < 80) & (r - g > 14) & ~((r - g) > 75)
+    grey = (abs(r - g) < 8) & (abs(r - b) < 8) & (r < 70)
+    big_ = (x >= 124) & (x < 262) & (y >= 28) & (y < 76)
+    small = (x >= 78) & (x < 196) & (y < 30)
+    keep = cv2.dilate((gold & (x < 125) & (y >= 30)).astype(np.uint8), ell(9)) > 0  # Go!Go! and its outline
+    blue = (b > r + 15) & (b > 90) & (g > 60)
+    red = (r > 110) & (r - g > 75) & ~gold
+    c = geometry(h, w)
+    fine = (blue & (c == BLUE)) | (red & (c == RED)) | (grey & (c == SHADE) & al) | ((c == NONE) & ~al)
+    fine &= ~grow((gold | dark | white | (b > 205) & (r > 150)) & ~red, 5) | ~al
+    m = (big_ | small) & ~fine & ~keep
+    # the shadow of the old letters reaches below and right of them
+    m |= (x >= 134) & (x < 276) & (y > 30) & (y < 80) & grey & al & (c == NONE)
+    out = a[..., :3].copy()
+    A = al.copy()
+    known = al & ~m & ~grow(m & (gold | dark | white), 3)
+    for k, ok in ((BLUE, blue), (RED, red)):
+        src = known & ok & ~grow(m, 3) if k == RED else known & ok
+        f = cv2.inpaint(
+            np.where(src[..., None], a[..., :3], 0).astype(np.uint8),
+            (~src).astype(np.uint8) * 255,
+            3,
+            cv2.INPAINT_TELEA,
+        )
+        q = m & (c == k)
+        out[q] = f[q]
+    out[m & (c == EDGE)] = (45, 35, 55)
+    out[m & (c == SHADE)] = (48, 48, 48)
+    A[m] = (c != NONE)[m]
+    return np.dstack([out, (A * 255).astype(np.uint8)]), m
 
 
-def paint_out(a, mask):
-    out = a.copy()
-    h, w = mask.shape
-    for x in range(w):
-        y = 0
-        while y < h:
-            if not mask[y, x]:
-                y += 1
-                continue
-            end = y
-            while end < h and mask[end, x]:
-                end += 1
-            up = a[y - 1, x] if y else np.zeros(4, "u1")
-            down = a[end, x] if end < h else np.zeros(4, "u1")
-            # where the span ends on another letter's outline or face, only the ribbon side is copied
-            if inked(down) and not inked(up):
-                down = up
-            for k in range(y, end):
-                t = (k - y + 1) / (end - y + 1)
-                if up[3] and down[3]:
-                    out[k, x] = (up * (1 - t) + down * t).astype("u1")
-                else:
-                    out[k, x] = up if t < 0.5 else down
-            y = end
-    return out
+LINES = (
+    ("Princess", (131, 31, 253, 64), 1000, 0.35, 3.4, "gold"),
+    ("Princess Maker", (83, 7, 189, 23), 900, 0.6, 3, "white"),
+)
 
 
-def flag(a):
-    """Repaint the flag where the old word covered it: outline, blue stripes, red field, and its shadow."""
-    def edges(x):
-        return (np.interp(x, *zip(*TOP)), np.interp(x, *zip(*BOTTOM)))
-
-    def shade(stops, x):
-        xs, cs = zip(*stops)
-        return [int(np.interp(x, xs, [c[i] for c in cs])) for i in range(3)] + [255]
-    old = a.copy()
-    for x in range(*FLAG_X):
-        top, bottom = (int(round(v)) for v in edges(x))
-        stop, sbottom = (int(round(v)) + SHADOW_AT[1] for v in edges(x - SHADOW_AT[0]))
-        for y in range(a.shape[0]):
-            if top <= y <= bottom:
-                depth = min(y - top, bottom - y)
-                a[y, x] = EDGE + (255,) if depth == 0 else shade(BLUE if depth <= 6 else RED, x)
-            elif stop <= y <= sbottom:
-                a[y, x] = SHADOW + (255,)
-            else:
-                a[y, x] = 0
-    # holes left under the old subtitle: the flag there looks like the column left of it
-    for x in range(76, 126):
-        hole = a[22:34, x, 3] == 0
-        a[22:34, x][hole] = a[22:34, 72][hole]
-    # the "!" that ends "Go!Go!" reaches into the repainted strip: keep its pixels
-    keep = old[28:70, 126:130]
-    r, g, b = (keep[..., i].astype(int) for i in range(3))
-    gold = (r > 140) & (r - b > 40) & (g > 70)
-    a[28:70, 126:130][gold] = keep[gold]
-    return a
-
-
-def font(size):
-    f = ImageFont.truetype("src/font/nunito.ttf", size)
-    f.set_variation_by_axes([1000])
-    return f
-
-
-def word(size, text, box, top, bottom, edge, glint):
-    """The lettering as an RGBA layer: gradient fill, thin highlight inside, dark outline, drop shadow."""
-    x0, y0, x1, y1 = (v * S for v in box)
-    px = size * S
-    while True:
-        f = font(px)
-        l, t, r, b = f.getbbox(text, stroke_width=2 * S)
-        if r - l <= x1 - x0 and b - t <= y1 - y0:
-            break
-        px -= 2
-    W = (SPLIT + RIGHT_W) * S, H * S
-    at = (x0 + (x1 - x0 - r - l) / 2, y0 + (y1 - y0 - b - t) / 2)
-
-    def mask(stroke, shift=0):
-        m = Image.new("L", W, 0)
-        ImageDraw.Draw(m).text((at[0] + shift, at[1] + shift), text, font=f, fill=255, stroke_width=stroke,
-                               stroke_fill=255)
-        return m
-    layer = Image.new("RGBA", W, (0, 0, 0, 0))
-    layer.paste((48, 48, 48, 255), (0, 0), mask(2 * S, 3 * S))
-    layer.paste(edge + (255,), (0, 0), mask(2 * S))
-    ramp = np.zeros((W[1], W[0], 4), "u1")
-    ys = np.clip((np.arange(W[1]) - y0) / (y1 - y0), 0, 1)[:, None]
-    ramp[..., :3] = (np.array(top) * (1 - ys) + np.array(bottom) * ys)[:, None, :]
-    ramp[..., 3] = 255
-    fill = mask(0)
-    layer.paste(Image.fromarray(ramp), (0, 0), fill)
-    if glint:
-        inner = fill.filter(ImageFilter.MinFilter(S + 1))
-        core = inner.filter(ImageFilter.MinFilter(S + 1))
-        ring = np.array(inner).astype(int) - np.array(core)
-        layer.paste(glint + (255,), (0, 0), Image.fromarray(np.clip(ring, 0, 255).astype("u1")))
-    return layer.resize((SPLIT + RIGHT_W, H), Image.LANCZOS)
+def princess(base, lines=LINES, shadow=True):
+    """The two lines laid over `base`; with a shadow and hard edges for the texture, without for the movie."""
+    h, w = base.shape[:2]
+    o = base.astype(float)
+    for text, box, wt, gap, edge, style in lines:
+        s = letters((w, h), text, box, wt, gap, 1)
+        rim = cv2.dilate(s, ell(int(edge * 2 * S / 1.25) | 1))
+        H = box[3] - box[1]
+        sh = shift(rim, 4, 4) if style == "gold" else shift(rim, 1.5, 1.5)
+        flagged = (base[..., 3] > 0) & (base[..., :3].max(-1) > 60)
+        if shadow:
+            o = lay(o, ((down(sh) / 255 > 0.5) & ~flagged) * 1.0, (48, 48, 48))
+        o = lay(o, down(rim) / 255, (62, 8, 36))
+        t = np.clip((np.arange(h)[:, None, None] - box[1]) / H, 0, 1)
+        if style == "gold":
+            o = lay(
+                o,
+                down(s) / 255,
+                np.broadcast_to(np.array((255, 234, 165)) * (1 - t) + np.array((244, 186, 104)) * t, (h, w, 3)),
+            )
+            i = cv2.erode(s, ell(int(3 * S) | 1))
+            o = lay(
+                o,
+                down(i) / 255,
+                np.broadcast_to(np.array((226, 158, 84)) * (1 - t) + np.array((176, 98, 44)) * t, (h, w, 3)),
+            )
+        else:
+            o = lay(
+                o,
+                down(s) / 255,
+                np.broadcast_to(np.array((255, 255, 255)) * (1 - t) + np.array((176, 192, 206)) * t, (h, w, 3)),
+            )
+    if shadow:
+        o[..., 3] = np.where(o[..., 3] > 120, 255, 0)
+    return o.clip(0, 255).astype(np.uint8)
 
 
 def main():
     src = orig.image("MM/CUT0.DAT", 80288)
     logo = Image.new("RGBA", (SPLIT + RIGHT_W, H))
     logo.paste(src.crop((0, 0, SPLIT, H)), (0, 0))
-    right = src.crop((0, DY, RIGHT_W, DY + H))
-    logo.alpha_composite(right, (SPLIT, 0))
-    a = np.array(logo)
-    logo = Image.fromarray(flag(paint_out(a, lettering(a))))
-    logo.alpha_composite(word(34, "Princess", (124, 28, 254, 70), (255, 226, 130), (190, 100, 50), (70, 0, 35),
-                              (255, 245, 190)))
-    logo.alpha_composite(word(20, "Princess Maker", (78, 2, 196, 29), (255, 255, 255), (205, 205, 225), (70, 0, 35),
-                              None))
+    logo.alpha_composite(src.crop((0, DY, RIGHT_W, DY + H)), (SPLIT, 0))
+    logo = Image.fromarray(princess(clear2(np.array(logo))[0]))
     out = src.copy()
     out.paste(logo.crop((0, 0, SPLIT, H)), (0, 0))
     out.paste(logo.crop((SPLIT, 0, SPLIT + RIGHT_W, H)), (0, DY))

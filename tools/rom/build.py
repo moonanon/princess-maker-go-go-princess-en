@@ -71,6 +71,23 @@ def write_file(f, lba, data):
         f.write(sector)
 
 
+def movie(f):
+    """The opening in English, if tools/movie/make.py has made it: its changed sectors, at their own places."""
+    made = "build/movie/PG_MOVIE.sectors"
+    if not os.path.exists(made):
+        print("the opening movie stays Japanese (tools/movie/make.py makes the English one)")
+        return
+    data = open(made, "rb").read()
+    for at in range(0, len(data), 4 + RAW):
+        lba = int.from_bytes(data[at : at + 4], "little")
+        f.seek(lba * RAW)
+        old = f.read(24)
+        assert old == data[at + 4 : at + 28], f"sector {lba} of the movie is not where it was"
+        f.seek(lba * RAW)
+        f.write(data[at + 4 : at + 4 + RAW])
+    print(f"the opening movie in English: {len(data) // (4 + RAW)} sectors")
+
+
 def main():
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     if not os.path.exists(BASE):
@@ -293,6 +310,7 @@ def main():
         recs = discwrite.records(disc)
         for path, data in grown.items():
             discwrite.grow(f, recs["/" + path], data)
+        movie(f)
     with open(OUT + ".cue", "w") as f:
         f.write(f'FILE "{os.path.basename(out_bin)}" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n')
 

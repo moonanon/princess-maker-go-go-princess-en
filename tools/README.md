@@ -3,6 +3,17 @@
 Scripts run by hand with `python3 -I` from the repository root. They read the base disc image from `roms/` (not
 included). Each file's first comment says what it does and how to run it.
 
+## movie/
+
+The opening in English: subtitles for the song, and the title logo drawn again.
+
+    .venv/bin/python tools/movie/make.py   # -> build/movie/PG_MOVIE.sectors, which rom/build.py puts on the disc
+
+- `captions.py`: the lines and their times.
+- `card.py`: the logo: how it fades and moves, and the picture behind it.
+- `make.py`: draws them and encodes the changed frames, each into the sectors it had. `--preview OUT.png` shows them.
+- `mdec.py`, `pixels.py`: the PlayStation's movie format, read and written.
+
 ## rom/
 
 - `disc.py`: the ISO 9660 filesystem of a raw PlayStation track (`list`, `extract OUTDIR`).

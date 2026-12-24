@@ -65,6 +65,10 @@ different version of the game or a bad dump.
 The easiest way is to make a copy of the disc folder and replace the `.bin` in it with the patched file, using the same
 file name so that the `.cue` still finds it.
 
+**The patch doesn't include the translated opening movie.** The English version is re-encoded from the game's own video, and I'd rather not
+distribute that. If you want it, you'll have to build the disc yourself by following the steps under
+[Building the English disc](#building-the-english-disc), which include making the movie.
+
 ## Requirements
 
 - Python 3.10 or later and the packages in [`requirements.txt`](requirements.txt): `pip install -r requirements.txt`
@@ -84,6 +88,7 @@ then run in the repository folder:
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
+    .venv/bin/python tools/movie/make.py    # the opening with subtitles (optional, takes a minute or two)
     .venv/bin/python tools/rom/build.py
 
 On Windows use `py -m venv .venv`, `.venv\Scripts\pip` and `.venv\Scripts\python`.
@@ -95,14 +100,15 @@ emulator. The build takes a few minutes, ends with `0 errors` and prints the new
 
 - The game has not been played through in English: many events, quests and
   endings have never been seen on screen, so some lines may overflow their box or read oddly in context.
-- The opening movie keeps its Japanese title logo, and voices are in Japanese.
+- No lyrics were ever published for the opening song, so its subtitles are translated by ear. Voices are in Japanese.
 - Savestates made on the Japanese disc, or on an earlier build, keep old text and code: start from a memory card save
   or a new game.
 
 ## AI disclosure
 
-AI was used to make this translation. Local LLMs translated every line from the Japanese with corrections by a human editor.
-Claude also helped with the reverse engineering: the patch code, the redrawn lettering, the build tools, and additional tooling.
+AI was used to make this translation. It translated the script from the Japanese, with direction and corrections by a human
+editor. It also helped with the reverse engineering: the patch code, the redrawn lettering, the build tools, and additional
+tooling.
 
 ## Credits
 
