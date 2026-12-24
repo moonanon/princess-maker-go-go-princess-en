@@ -20,7 +20,7 @@ included). Each file's first comment says what it does and how to run it.
 
 It needs only the disc in `roms/` and what is in the repository (setup in the top README). The Japanese strings are
 read from the disc on every build and the English pictures are drawn over the disc's own into `build/gfx/`. With
-`xdelta3` installed it also writes `dist/go-go-princess-en.xdelta` for local testing; patches are not released.
+`xdelta3` installed it also writes `dist/go-go-princess-en.xdelta` for local testing; this is not the released patch.
 
 ## What the build reads
 

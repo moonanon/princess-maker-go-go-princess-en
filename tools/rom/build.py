@@ -300,7 +300,7 @@ def main():
         print("BAD:", e)
     print(f"{out_bin}\n{OUT}.cue\n{images} images in {len(changed)} files, {len(errors)} errors")
     print(f"md5 {md5(out_bin)}")
-    if shutil.which("xdelta3"):  # a local patch for testing; patches are not released
+    if shutil.which("xdelta3"):  # a local patch for testing; this is not the released patch
         os.makedirs("dist", exist_ok=True)
         subprocess.run(["xdelta3", "-f", "-e", "-9", "-s", BASE, out_bin, DIST], check=True)
 

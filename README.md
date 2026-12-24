@@ -4,7 +4,8 @@ An English translation patch for *Princess Maker: Go! Go! Princess*, the 1999 Pl
 Maker series.
 
 This repository holds the translation's source: the English script, the patch code and the tools that build an English
-disc from **your own copy** of the game. It does not contain the game, and no patch file is released.
+disc from **your own copy** of the game. It does not contain the game. BPS patches are available in
+[releases](https://github.com/moonanon/princess-maker-go-go-princess-en/releases).
 
 The script is localized rather than translated word for word, in the same house style as my other patches:
 natural dialogue and each character's own voice, keeping the meaning, the jokes and the tone of the Japanese.
@@ -53,6 +54,16 @@ this crossover this time around, (*Legend of Another World*'s Melody got no invi
 ## Playing
 
 **Cross confirms and Circle cancels**, the other way round from the Japanese game.
+
+## Applying the patch
+
+You'll need your own dump of the game (a `.bin` of 692,285,328 bytes, md5 `50a09058a3e4c455b360621a24e41e7d`) and a BPS patcher like [Flips](https://github.com/Alcaro/Flips). Grab the
+`.bps` file from the [latest release](https://github.com/moonanon/princess-maker-go-go-princess-en/releases/latest), open it in Flips, pick your
+dump, and it'll save a patched copy. If Flips says the patch isn't intended for your file, you've got a
+different version of the game or a bad dump.
+
+The easiest way is to make a copy of the disc folder and replace the `.bin` in it with the patched file, using the same
+file name so that the `.cue` still finds it.
 
 ## Requirements
 
