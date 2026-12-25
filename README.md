@@ -42,10 +42,10 @@ this crossover this time around, (*Legend of Another World*'s Melody got no invi
 
 > **The Faery Queen:** I stand by those who chase their dreams. Dreams choose those who never give up...
 
-> **Rodin, the painter:** There, it's done! Art itself! An explosion of beauty!\
+> **Loudon, the painter:** There, it's done! Art itself! An explosion of beauty!\
 > **Your daughter:** Oh, my! Father would faint if he saw this.
 
-> **Lefthor:** Heh heh heh! You need more training. Come to my dojo and I'll toughen you up.\
+> **Leftall:** Heh heh heh! You need more training. Come to my dojo and I'll toughen you up.\
 > **Your daughter:** Oooh, I'm seeing stars...
 
 > **Your daughter:** Well, this is where it all begins. I'm starting to get nervous. I'll do my best to become a
