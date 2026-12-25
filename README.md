@@ -27,7 +27,7 @@ this crossover this time around, (*Legend of Another World*'s Melody got no invi
 | | |
 | --- | --- |
 | ![The King sets the standard for a princess](docs/screenshots/king.png) | ![A minister reports on the forest](docs/screenshots/minister.png) |
-| ![The faery, on Maria and her job](docs/screenshots/faery.png) | ![A daughter at the start of the game](docs/screenshots/daughter.png) |
+| ![The faery, on the way to the Theater](docs/screenshots/faery.png) | ![Maria delivers the saplings](docs/screenshots/daughter.png) |
 | ![A battle on the board](docs/screenshots/battle.png) | ![The opening narration](docs/screenshots/opening.png) |
 
 ### A few lines
@@ -72,7 +72,7 @@ distribute that. If you want it, you'll have to build the disc yourself by follo
 ## Requirements
 
 - Python 3.10 or later and the packages in [`requirements.txt`](requirements.txt): `pip install -r requirements.txt`
-- Fonts, all free and open-licensed (copies with their licences are in `src/font/`): [Nunito](https://fonts.google.com/specimen/Nunito), [Comfortaa](https://fonts.google.com/specimen/Comfortaa), [Abaddon](https://caffinate.itch.io/abaddon)
+- Fonts, all free and open-licensed (copies with their licences are in `src/font/`): [Nunito](https://fonts.google.com/specimen/Nunito), [Comfortaa](https://fonts.google.com/specimen/Comfortaa)
 
 ## Building the English disc
 
@@ -113,7 +113,7 @@ tooling.
 ## Credits
 
 - Translation, patch code and graphics: **moonanon**.
-- Fonts, in `src/font/`: [Abaddon](src/font/abaddon-LICENSE.txt) by Nathan Scott (CC0),
+- Fonts, in `src/font/`: the text font is shared with the *Legend of Another World* translation; the pictures use
   [Nunito](src/font/nunito-OFL.txt) and [Comfortaa](src/font/comfortaa-OFL.txt) (SIL Open Font License).
 
 *Princess Maker: Go! Go! Princess* © 1999 Ninelives. *Princess Maker* © Gainax. This is an unofficial fan translation, not affiliated with or endorsed by the rights

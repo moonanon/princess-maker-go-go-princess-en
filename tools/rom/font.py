@@ -1,9 +1,9 @@
-# The English font (src/font/abaddon.json, built by tools/font/mk_abaddon.py): 14 one-byte rows a glyph.
+# The English font (src/font/en-font.json, built by tools/font/mk_font.py): 14 one-byte rows a glyph.
 import json
 import os
 
 ROWS = 14
-_FONT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "font", "abaddon.json")))
+_FONT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "font", "en-font.json")))
 
 GLYPHS = b"".join(bytes.fromhex(_FONT[chr(c)]["rows"]) for c in range(0x21, 0x7F))  # from '!'
 WIDTHS = bytes(_FONT[chr(c)]["width"] if c < 0x7F else 8 for c in range(0x20, 0x80))  # advance in px, from ' '

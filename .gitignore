@@ -37,7 +37,7 @@ tools/*
 tools/exe/*
 !tools/exe/disasm.py
 tools/font/*
-!tools/font/mk_abaddon.py
+!tools/font/mk_font.py
 tools/gfx/*
 !tools/gfx/boardgfx.py
 !tools/gfx/buttons.py

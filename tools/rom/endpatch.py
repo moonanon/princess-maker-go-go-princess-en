@@ -492,4 +492,5 @@ def wrap(text, width):
             cur = word
         else:
             cur = f"{cur} {word}" if cur else word
-    return "\n".join(lines + [cur])
+    rows = scriptpatch.no_lone_word([row.split() for row in lines + [cur]], lambda _, row: px(" ".join(row)) <= width)
+    return "\n".join(" ".join(row) for row in rows)

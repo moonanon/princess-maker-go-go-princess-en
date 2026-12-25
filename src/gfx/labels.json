@@ -1,7 +1,7 @@
 {
  "images": [
   {"out": "mypsx-yesno.png", "file": "MM/MYPSX.DAT", "offset": 6400,
-   "ink": "#ffffff", "bg": "#000000", "size": 16, "font": "src/font/abaddon.ttf", "aa": false,
+   "ink": "#ffffff", "bg": "#000000", "font": "pixel",
    "swap": [[0, 0, 23, 18], [64, 0, 23, 18]],
    "regions": [[24, 0, 46, 16, "Yes"], [87, 0, 57, 16, "No"]]},
   {"out": "mypsx-zodiac.png", "file": "MM/MYPSX.DAT", "offset": 55856,

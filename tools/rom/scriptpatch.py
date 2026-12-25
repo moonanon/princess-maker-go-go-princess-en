@@ -141,6 +141,20 @@ def tokens(text, dictionary=None):
     return out
 
 
+CLINGS = {"a", "an", "the", "to", "of", "my", "your", "Miss", "Mr."}  # reads badly at the end of a row
+
+
+def no_lone_word(rows, fits):
+    """Rows of words, wrapped: a last row of one word takes the word before it down (and an article before that), as long
+    as it fits and the row above keeps two words. The number of rows stays the same. fits(row number, row) -> bool."""
+    if len(rows) < 2 or len(rows[-1]) != 1:
+        return rows
+    up, last = rows[-2][:], rows[-1][:]
+    while len(up) > 2 and (len(last) == 1 or up[-1] in CLINGS) and fits(len(rows) - 1, up[-1:] + last):
+        last.insert(0, up.pop())
+    return rows[:-2] + [up, last]
+
+
 def wrap(text, width=None, first=None, pixels=False):
     """Rewrap an English line, keeping its page breaks (tabs): to WIDTH pixels of the proportional font, or, with `width`,
     to that many characters of a fixed-pitch one (inline codes count as 4)."""
@@ -164,7 +178,8 @@ def wrap(text, width=None, first=None, pixels=False):
                 cur = f"{cur} {word}" if cur else word
         if cur:
             lines.append(cur)
-        pages.append("\n".join(lines))
+        rows = no_lone_word([re.findall(r"(?:\{[^}]*\}|\S)+", row) for row in lines], lambda _, row: measure(" ".join(row)) <= width)
+        pages.append("\n".join(" ".join(row) for row in rows))
     trail = text[len(text.rstrip(" ")):]
     return lead + "\t".join(pages) + trail
 

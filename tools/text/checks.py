@@ -32,7 +32,7 @@ def words(jp: str | None) -> bool:
 
 def drawn() -> set[str]:
     """Letters the English font draws, the space, line and page breaks, and what QUOTES turns into one of those."""
-    font = json.loads((REPO / 'src' / 'font' / 'abaddon.json').read_text())
+    font = json.loads((REPO / 'src' / 'font' / 'en-font.json').read_text())
     out = {c for c in font if len(c) == 1} | {' ', '\n', '\t'}
     return out | {k for k, v in QUOTES.items() if all(c in out for c in v)}
 
