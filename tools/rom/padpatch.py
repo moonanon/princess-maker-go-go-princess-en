@@ -93,7 +93,9 @@ def apply(main, free, psx, end_exe):
 # The button icons beside the choices: the Circle and Cross pictures change places, as 4bpp pixels (each picture has
 # one palette for both); the setup's Yes/No strip is swapped by tools/gfx/labels.py.
 # (file, offset of the first pixel row, bytes a row, Circle's x, y, Cross's x, y, a row of each to check); 16 px wide.
-ICON_ROWS = 15
+# Row 0 is blank and left alone: PSX.EXE's Circle is stored without it, and the 8 bytes in its place are the end of the
+# table (0x80072038) that makes the speech bubble swell.
+ICON_ROWS = range(1, 15)
 CIRCLE_ROW, CROSS_ROW = "67c6666666c65617", "6766d666d6665517"  # Circle's 8th row, Cross's 7th
 FONT_CIRCLE_ROW, FONT_CROSS_ROW = "2132222222324201", "2122622262224401"
 ICONS = [
@@ -114,7 +116,7 @@ def icons(get):
             return slice(o, o + 8)
         found = data[row(cx, cy + 7)].hex(), data[row(xx, xy + 6)].hex()
         assert found == (circle, cross), (path, pixels, found)
-        for y in range(ICON_ROWS):
+        for y in ICON_ROWS:
             a, b = row(cx, cy + y), row(xx, xy + y)
             data[a], data[b] = data[b], data[a]
     return len(ICONS)
